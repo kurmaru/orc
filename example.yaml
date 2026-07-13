@@ -1,0 +1,7 @@
+workspace: backend
+dir: .
+submodules:
+  - dir: ./service-1/
+    commands:
+      - cd cmd/api/
+      - go run .
