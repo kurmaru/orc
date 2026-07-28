@@ -73,30 +73,41 @@ func main() {
 func run(s *state, args []string) error {
 	for i := range len(s.cfg.Submodules) {
 		if i == 0 {
-			stdCmd("tmux", "new-window", "-t", "99", "-n", s.cfg.Workspace)
+			if err := stdCmd("tmux", "new-window", "-t", "69", "-n", s.cfg.Workspace); err != nil {
+				return err
+			}
 		} else {
-			stdCmd("tmux", "split-window", "-h")
+			if err := stdCmd("tmux", "split-window", "-h"); err != nil {
+				return err
+			}
 		}
-		stdCmd("tmux", "select-layout", "main-horizontal")
+		if err := stdCmd("tmux", "select-layout", "main-horizontal"); err != nil {
+			return err
+		}
 	}
 
 	for i, cmd := range s.cfg.Submodules {
 		target := fmt.Sprintf("%v.%v", s.cfg.Workspace, i+1)
-		stdCmd(
+		if err := stdCmd(
 			"tmux",
 			"send-keys",
 			"-t", target,
 			"cd ", cmd.Dir,
 			"C-m",
-		)
+		); err != nil {
+			return nil
+		}
+
 		for _, c := range cmd.Cmd {
-			stdCmd(
+			if err := stdCmd(
 				"tmux",
 				"send-keys",
 				"-t", target,
 				c,
 				"C-m",
-			)
+			); err != nil {
+				return err
+			}
 		}
 	}
 
